@@ -2,7 +2,7 @@
 
 ## 1.7.0 – 2026-12-04
 
-- **Fix: the planner no longer starts after a system update.** The venv took `pydantic` from the system while
+- **Fix: the planner did not start after a system update.** The venv took `pydantic` from the system while
   `pydantic-core` came from a different repository (`python-pydantic` 2.14.4 from `extra`, `python-pydantic-core`
   2.50.2 from `cachyos-extra-v3`). The import failed with `SystemError: … pydantic-core version (2.50.2) is
   incompatible …`. `install-desktop.sh` now installs every pip dependency into the venv (`--ignore-installed`);
