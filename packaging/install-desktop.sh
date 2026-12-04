@@ -66,7 +66,10 @@ done
 echo "→ venv: $VENV"
 python3 -m venv --system-site-packages "$VENV"
 "$VENV/bin/pip" install -q --upgrade pip
-"$VENV/bin/pip" install -q --upgrade "$SRC"
+# --system-site-packages only for python-gobject (and pyside6 for the tray). Every pip dependency goes into the
+# venv (--ignore-installed); otherwise pip reuses system packages such as python-pydantic, and a system update
+# that ships mismatched versions (pydantic vs. pydantic-core from different repos) stops the planner from starting.
+"$VENV/bin/pip" install -q --upgrade --ignore-installed "$SRC"
 
 mkdir -p "$APPS" "$BIN"
 ln -sf "$VENV/bin/update-planner" "$BIN/update-planner"
@@ -105,7 +108,7 @@ fi
 
 # ---- Self-test
 "$VENV/bin/update-planner" --version >/dev/null
-"$VENV/bin/python" -c "import gi, webview, nicegui, httpx" 2>/dev/null \
+"$VENV/bin/python" -c "import gi, webview, nicegui, httpx, pydantic" 2>/dev/null \
     || { msg "Selbsttest fehlgeschlagen: Python-Module fehlen" "Self-test failed: Python modules missing"; exit 1; }
 v=$("$VENV/bin/update-planner" --version)
 msg "Installiert ($v). Start über das Anwendungsmenü oder: update-planner" "Installed ($v). Start from the application menu or run: update-planner"
