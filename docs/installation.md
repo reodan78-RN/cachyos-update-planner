@@ -113,6 +113,7 @@ is **not** removed automatically – remove it under *System Settings → Virtua
 | “pacman database is locked” | Is paru/pacman/Discover running? Close it first. |
 | AUR package skipped: “needs packages that are not in the repos” | AUR dependencies are deliberately not built automatically – use `paru -S package`. |
 | Wrong language | Start with `--lang de` or `--lang en`, or set `UPDATE_PLANNER_LANG`. |
+| Planner does not start after a system update (`SystemError: … pydantic-core version … is incompatible`) | Installs before 1.7.0 used the system's `python-pydantic`. Rerun `packaging/install-desktop.sh`; the venv then brings its own copy. |
 | Only the browser mode works | `python-gobject` / `webkit2gtk-4.1` missing – install them and rerun the installer. |
 
 Verbose log on start: `update-planner -v`. Update logs: `~/.cache/update-planner/logs/update-*.log`.
@@ -126,7 +127,9 @@ What works for the planner works for any NiceGUI / pywebview app on KDE Plasma (
    set `StartupWMClass=<app-id>`. Find the ID via right-click on the title bar → *More Actions* →
    *Configure Special Window Settings* → *Window class*.
 2. **Force the GTK backend** of pywebview (`gui='gtk'`) and create the virtual environment with
-   `--system-site-packages`, so the system's `python-gobject` and WebKit are used.
+   `--system-site-packages`, so the system's `python-gobject` and WebKit are used. Install the app with
+   `pip install --ignore-installed`, so all pip dependencies live in the venv – otherwise pip reuses system packages
+   (e.g. `python-pydantic`) and a system update with mismatched versions breaks the app.
 3. **Install icons as PNG in fixed sizes** into `~/.local/share/icons/hicolor/<N>x<N>/apps/`, then run
    `gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor`. Without `-t` the command silently fails in user
    folders that have no `index.theme`, and a stale cache hides new icons.
